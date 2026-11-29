@@ -1,0 +1,113 @@
+#!/sbin/sh
+# DFE + RO2RW ANI — Recovery Backend Installer (update-binary-installer)
+# Invoked by AROMA-Next-Installer's install(...) screen.
+# Unpacks dfe_ro2rw.sh + matching arm64/arm32 binary archive and streams live logs
+# & progress updates back into ANI's Material 3 progress screen.
+
+OUTFD="$2"
+ZIPFILE="$3"
+AROMA_TMP="${AROMA_TMP:-/tmp/aroma}"
+
+ui_print() {
+  if [ -n "$OUTFD" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+    echo "ui_print $1" > "/proc/self/fd/$OUTFD" 2>/dev/null
+    echo "ui_print" > "/proc/self/fd/$OUTFD" 2>/dev/null
+  else
+    echo "$1"
+  fi
+}
+
+set_progress() {
+  if [ -n "$OUTFD" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+    echo "set_progress $1" > "/proc/self/fd/$OUTFD" 2>/dev/null
+  fi
+}
+
+ui_print "********************************************"
+ui_print "     DFE + RO2RW — AROMA-Next Edition       "
+ui_print "********************************************"
+set_progress 0.05
+
+if [ ! -f "$AROMA_TMP/run.env" ]; then
+  ui_print "! Missing $AROMA_TMP/run.env — aborting safely."
+  exit 1
+fi
+
+set -a
+. "$AROMA_TMP/run.env"
+set +a
+
+ARCH="$(uname -m)"
+case "$ARCH" in
+  aarch64|arm64*) ARCH_SUB="bin/arm64" ;;
+  armv7*|armv8*|arm*) ARCH_SUB="bin/arm32" ;;
+  *)
+    ui_print "! Unsupported CPU architecture: $ARCH"
+    exit 1
+    ;;
+esac
+
+RUN_DIR="/tmp/dfe_ro2rw_run"
+rm -rf "$RUN_DIR"
+mkdir -p "$RUN_DIR"
+
+ui_print "- Extracting dfe_ro2rw.sh & ${ARCH_SUB} toolchain..."
+set_progress 0.12
+unzip -o "$ZIPFILE" "dfe_ro2rw.sh" "${ARCH_SUB}/*" -d "$RUN_DIR" >/dev/null 2>&1 || {
+  ui_print "! Failed to extract dfe_ro2rw payload from $ZIPFILE"
+  exit 1
+}
+chmod 0755 "$RUN_DIR/dfe_ro2rw.sh"
+
+ui_print "- Workspace: $SUPERRW_TMPDIR"
+ui_print "- Starting dfe_ro2rw.sh (action=$SUPERRW_ACTION, auto_flash=$SUPERRW_AUTO_FLASH)..."
+set_progress 0.20
+
+# Stream every log line live to ANI's scrollable console & update progress bar milestones
+FIFO="$RUN_DIR/log.fifo"
+rm -f "$FIFO"
+RC_FILE="$RUN_DIR/rc"
+echo "1" > "$RC_FILE"
+
+if mkfifo "$FIFO" 2>/dev/null; then
+  (
+    sh "$RUN_DIR/dfe_ro2rw.sh" >/dev/null 2>"$FIFO"
+    echo "$?" > "$RC_FILE"
+  ) &
+  PID=$!
+  while IFS= read -r line; do
+    ui_print "$line"
+    case "$line" in
+      *"Extracting bundled binaries"*)        set_progress 0.25 ;;
+      *"Dumping super partition"*)            set_progress 0.35 ;;
+      *"Backing up original super"*)          set_progress 0.45 ;;
+      *"Extracting partitions from super"*)   set_progress 0.55 ;;
+      *"Converting read-only partitions"*)    set_progress 0.65 ;;
+      *"Building new read-write super"*)      set_progress 0.80 ;;
+      *"Preparing to flash new super"*)       set_progress 0.90 ;;
+      *"Super partition flashed"*)            set_progress 0.96 ;;
+      *"Script completed"*)                   set_progress 0.98 ;;
+    esac
+  done < "$FIFO"
+  wait "$PID" 2>/dev/null || true
+  RC="$(cat "$RC_FILE" 2>/dev/null)"
+else
+  # Fallback if mkfifo is unavailable
+  sh "$RUN_DIR/dfe_ro2rw.sh" >/dev/null 2>"$RUN_DIR/run.log"
+  RC=$?
+  while IFS= read -r line; do ui_print "$line"; done < "$RUN_DIR/run.log"
+fi
+
+rm -rf "$RUN_DIR" 2>/dev/null || true
+
+if [ "${RC:-1}" -eq 0 ]; then
+  set_progress 1.00
+  ui_print ""
+  ui_print "- Finished cleanly! Full log: ${SUPERRW_TMPDIR}/dfe_ro2rw.log"
+  exit 0
+else
+  ui_print ""
+  ui_print "! dfe_ro2rw.sh exited with code ${RC:-1}"
+  ui_print "! Check full log: ${SUPERRW_TMPDIR}/dfe_ro2rw.log"
+  exit "${RC:-1}"
+fi

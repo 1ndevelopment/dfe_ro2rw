@@ -30,7 +30,12 @@ set -e
 # magiskboot, getprop and resetprop are simply absent there.
 IS_ANDROID=0
 IS_TERMUX=0
-if [ "$(uname -o 2>/dev/null || true)" = "Android" ] || [ -e /system/build.prop ]; then
+if [ "$(uname -o 2>/dev/null || true)" = "Android" ] \
+    || [ -e /system/build.prop ] \
+    || [ -e /system_root/system/build.prop ] \
+    || [ -d /dev/block/by-name ] \
+    || [ -d /dev/block/bootdevice/by-name ] \
+    || [ -n "${SUPERRW_ANDROID:-}" ]; then
     IS_ANDROID=1
 fi
 case "${PREFIX:-}" in
@@ -288,6 +293,34 @@ is_nodev_fs() {
 }
 
 setup_workspace() {
+    # Non-interactive override (e.g. AROMA-Next-Installer or CI): honour BASE_TMP directly.
+    if [ -n "${SUPERRW_NONINTERACTIVE:-}" ]; then
+        local choose="${BASE_TMP}"
+        TMPDIR="${choose}"
+        LOGFILE="${TMPDIR}/dfe_ro2rw.log"
+        BACKUPDIR="${TMPDIR}/backup"
+        WORKDIR="${TMPDIR}/work"
+        OUTPUTDIR="${TMPDIR}/output"
+        mkdir -p "${TMPDIR}" "${BACKUPDIR}" "${WORKDIR}" "${OUTPUTDIR}"
+        if is_nodev_fs "${TMPDIR}"; then
+            EXTRACT_DIR="${INTERNAL_TMP}/extracted"
+            MOUNT_ROOT="${INTERNAL_TMP}/mnt"
+            mkdir -p "${EXTRACT_DIR}" "${MOUNT_ROOT}"
+            : > "${LOGFILE}" 2>/dev/null || true
+            log "Workspace initialized at ${TMPDIR} (non-interactive)"
+            log "NOTE: ${TMPDIR} is mounted nodev — partition images and loop-mount"
+            log "      targets will be placed under ${INTERNAL_TMP}."
+        else
+            EXTRACT_DIR="${WORKDIR}/extracted"
+            MOUNT_ROOT="${WORKDIR}/mnt"
+            mkdir -p "${EXTRACT_DIR}" "${MOUNT_ROOT}"
+            : > "${LOGFILE}" 2>/dev/null || true
+            log "Workspace initialized at ${TMPDIR} (non-interactive)"
+            log "Extraction directory: ${EXTRACT_DIR}"
+        fi
+        return 0
+    fi
+
     # Android (native root shell): unchanged interactive menu.
     if [ "${IS_ANDROID}" = "1" ] && [ "${IS_TERMUX}" != "1" ]; then
         _setup_workspace_android
@@ -523,7 +556,17 @@ setup_binaries() {
         done
         chmod -R a+rX "${BIN_DIR}" 2>/dev/null || true
         
-        # Create wrappers to prevent LD_LIBRARY_PATH pollution
+        # Create wrappers to prevent LD_LIBRARY_PATH pollution.
+        # Avoid hardcoding /usr/bin/env since Custom Recoveries (TWRP/OrangeFox/AERA)
+        # only provide /sbin/sh or /system/bin/sh.
+        local _wrap_sh="/bin/sh"
+        if [ -x /sbin/sh ]; then
+            _wrap_sh="/sbin/sh"
+        elif [ -x /system/bin/sh ]; then
+            _wrap_sh="/system/bin/sh"
+        elif [ -x /usr/bin/env ]; then
+            _wrap_sh="/usr/bin/env sh"
+        fi
         local wrapper_dir="${BIN_DIR}/wrapper"
         mkdir -p "${wrapper_dir}"
         for bin in "${BIN_DIR}"/*; do
@@ -533,7 +576,7 @@ setup_binaries() {
             if [ -f "${bin}" ] && [ -x "${bin}" ]; then
                 local bname
                 bname=$(basename "${bin}")
-                echo "#!/usr/bin/env sh" > "${wrapper_dir}/${bname}"
+                echo "#!${_wrap_sh}" > "${wrapper_dir}/${bname}"
                 echo "export LD_LIBRARY_PATH=\"${BIN_DIR}/lib:${BIN_DIR}:\${LD_LIBRARY_PATH}\"" >> "${wrapper_dir}/${bname}"
                 echo "exec \"${bin}\" \"\$@\"" >> "${wrapper_dir}/${bname}"
                 chmod +x "${wrapper_dir}/${bname}"
@@ -987,8 +1030,12 @@ ro2rw_convert_to_rw() {
                     # descriptors on top of raw file data — 20% was too tight.
                     new_size=$(${BB:+$BB }awk -v kb="${uncompressed_kb}" -v orig="${size}" 'BEGIN { s = (kb * 1024) * 1.40 + 8388608; if (s < orig) s = orig; printf "%.0f\n", s }')
                 fi
-                # Enforce 64MB minimum so ext4 journal always fits
-                new_size=$(${BB:+$BB }awk -v s="${new_size}" 'BEGIN { m=67108864; printf "%.0f\n", (s<m?m:s) }')
+                # Enforce 64MB minimum so ext4 journal always fits, plus optional SUPERRW_EXTRA_MB headroom
+                local _extra_b=0
+                if [ -n "${SUPERRW_EXTRA_MB:-}" ] && [ "${SUPERRW_EXTRA_MB}" -gt 0 ] 2>/dev/null; then
+                    _extra_b=$((SUPERRW_EXTRA_MB * 1048576))
+                fi
+                new_size=$(${BB:+$BB }awk -v s="${new_size}" -v ex="${_extra_b}" 'BEGIN { t=s+ex; m=67108864; printf "%.0f\n", (t<m?m:t) }')
 
                 # Apply DFE patches before packing into ext4.
                 # When the EROFS was extracted by a userspace tool (mounted=0), the
@@ -1595,14 +1642,27 @@ ro2rw_flash_super() {
         return 1
     fi
 
-    echo ""
-    printf '%s' "${C_PROMPT}This will OVERWRITE ${SUPER_BLOCK} with ${super_img} — continue? [y/N]: ${C_OFF}"
-    read -r _flash_ans
-    case "${_flash_ans}" in
-        [Yy]*) ;;
-        *) log "Flash cancelled by user."; return 1 ;;
-    esac
-    echo ""
+    if [ "${SUPERRW_NONINTERACTIVE:-}" = "1" ]; then
+        if [ "${SUPERRW_CONFIRM_FLASH:-0}" != "1" ]; then
+            log "Flash skipped (SUPERRW_CONFIRM_FLASH != 1 in non-interactive mode)."
+            return 1
+        fi
+        log "Confirmed flash via non-interactive caller (AROMA-Next)."
+    else
+        echo ""
+        printf '%s' "${C_PROMPT}This will OVERWRITE ${SUPER_BLOCK} with ${super_img} — continue? [y/N]: ${C_OFF}"
+        read -r _flash_ans
+        case "${_flash_ans}" in
+            [Yy]*) ;;
+            *) log "Flash cancelled by user."; return 1 ;;
+        esac
+        echo ""
+    fi
+
+    # Unmount any logical super partitions that Custom Recovery may hold mounted
+    for _mp in /system_root /system /vendor /product /system_ext /odm; do
+        umount -l "${_mp}" 2>/dev/null || true
+    done
 
     # Direct dd flash (works if bootloader is unlocked and partition is writable)
     log "Attempting direct flash..."
@@ -1643,16 +1703,26 @@ ro2rw_convert() {
     if [ "${skip_backup}" = "1" ]; then
         log "Skipping backup (--skip-backup requested)"
     elif [ -f "${backup_img}" ]; then
-        echo ""
-        printf '%s' "${C_PROMPT}Backup already exists at ${backup_img}. Overwrite? [y/N]: ${C_OFF}"
-        read -r _bak_ans
-        case "${_bak_ans}" in
-            [Yy]*) log "Backing up original super to ${backup_img}..."
-                   cp "${super_img}" "${backup_img}"
-                   log "Backup created" ;;
-            *)     log "Keeping existing backup." ;;
-        esac
-        echo ""
+        if [ "${SUPERRW_NONINTERACTIVE:-}" = "1" ]; then
+            if [ "${SUPERRW_OVERWRITE_BACKUP:-0}" = "1" ]; then
+                log "Overwriting existing backup at ${backup_img}..."
+                cp "${super_img}" "${backup_img}"
+                log "Backup updated"
+            else
+                log "Keeping existing backup at ${backup_img}."
+            fi
+        else
+            echo ""
+            printf '%s' "${C_PROMPT}Backup already exists at ${backup_img}. Overwrite? [y/N]: ${C_OFF}"
+            read -r _bak_ans
+            case "${_bak_ans}" in
+                [Yy]*) log "Backing up original super to ${backup_img}..."
+                       cp "${super_img}" "${backup_img}"
+                       log "Backup created" ;;
+                *)     log "Keeping existing backup." ;;
+            esac
+            echo ""
+        fi
     else
         log "Backing up original super to ${backup_img}..."
         cp "${super_img}" "${backup_img}"
@@ -1728,9 +1798,12 @@ main() {
     find_super_block
     setup_binaries
 
-    # Ask about backup before showing main menu
+    # Ask about backup before showing main menu (or honour SUPERRW_SKIP_BACKUP in non-interactive mode)
     _skip_backup="0"
-    if [ -f "${BACKUPDIR}/super_backup.img" ]; then
+    if [ "${SUPERRW_NONINTERACTIVE:-}" = "1" ]; then
+        _skip_backup="${SUPERRW_SKIP_BACKUP:-0}"
+        log "Non-interactive mode: action=${SUPERRW_ACTION:-unset}, skip_backup=${_skip_backup}, auto_flash=${SUPERRW_AUTO_FLASH:-0}"
+    elif [ -f "${BACKUPDIR}/super_backup.img" ]; then
         echo ""
         echo "${C_HDR}  Existing backup found:${C_OFF}"
         echo "    ${BACKUPDIR}/super_backup.img"
@@ -1752,24 +1825,28 @@ main() {
     fi
     echo ""
 
-    # Menu
-    echo ""
-    echo "${C_HDR}  DFE + RO2RW Tool${C_OFF}"
-    echo "${C_RULE}  ==========================================${C_OFF}"
-    echo ""
-    echo "    ${C_NUM}1${C_OFF}) Disable Force Encryption (DFE only)"
-    echo "    ${C_NUM}2${C_OFF}) RO2RW (convert super to read-write)"
-    echo "    ${C_NUM}3${C_OFF}) DFE + RO2RW (both)"
-    echo ""
-    echo "    ${C_NUM}4${C_OFF}) Flash existing RW super image"
-    echo "    ${C_NUM}5${C_OFF}) Restore original super from backup"
-    echo ""
-    echo "    ${C_NUM}6${C_OFF}) Exit"
-    echo ""
-    printf '%s' "${C_PROMPT}  Select option [1-6]: ${C_OFF}"
+    if [ "${SUPERRW_NONINTERACTIVE:-}" = "1" ] && [ -n "${SUPERRW_ACTION:-}" ]; then
+        choice="${SUPERRW_ACTION}"
+    else
+        # Menu
+        echo ""
+        echo "${C_HDR}  DFE + RO2RW Tool${C_OFF}"
+        echo "${C_RULE}  ==========================================${C_OFF}"
+        echo ""
+        echo "    ${C_NUM}1${C_OFF}) Disable Force Encryption (DFE only)"
+        echo "    ${C_NUM}2${C_OFF}) RO2RW (convert super to read-write)"
+        echo "    ${C_NUM}3${C_OFF}) DFE + RO2RW (both)"
+        echo ""
+        echo "    ${C_NUM}4${C_OFF}) Flash existing RW super image"
+        echo "    ${C_NUM}5${C_OFF}) Restore original super from backup"
+        echo ""
+        echo "    ${C_NUM}6${C_OFF}) Exit"
+        echo ""
+        printf '%s' "${C_PROMPT}  Select option [1-6]: ${C_OFF}"
 
-    read -r choice
-    echo ""
+        read -r choice
+        echo ""
+    fi
 
     case "${choice}" in
         1)
@@ -1777,53 +1854,70 @@ main() {
             log "DFE completed. Reboot recommended."
             ;;
         2)
-            ro2rw_convert "0" "${_skip_backup}"
-            log "RO2RW completed. Flash the new super and reboot."
+            ro2rw_convert "0" "${_skip_backup}" >/dev/null
+            if [ "${SUPERRW_AUTO_FLASH:-0}" = "1" ] && [ -f "${OUTPUTDIR}/super_rw.img" ]; then
+                ro2rw_flash_super "${OUTPUTDIR}/super_rw.img"
+            else
+                log "RO2RW completed. Flash ${OUTPUTDIR}/super_rw.img and reboot."
+            fi
             ;;
         3)
             log "Starting DFE + RO2RW..."
-            ro2rw_convert "1" "${_skip_backup}"
-            log "Both DFE and RO2RW completed."
-            log "Flash the new super image and reboot."
+            ro2rw_convert "1" "${_skip_backup}" >/dev/null
+            if [ "${SUPERRW_AUTO_FLASH:-0}" = "1" ] && [ -f "${OUTPUTDIR}/super_rw.img" ]; then
+                ro2rw_flash_super "${OUTPUTDIR}/super_rw.img"
+            else
+                log "Both DFE and RO2RW completed."
+                log "Flash ${OUTPUTDIR}/super_rw.img and reboot."
+            fi
             ;;
          4)
-            echo ""
-            echo "${C_HDR}  RW super images (${OUTPUTDIR})${C_OFF}"
-            echo "${C_RULE}  ==========================================${C_OFF}"
-            echo ""
-            _img_list=""
-            _img_count=0
-            for _img in "${OUTPUTDIR}"/super_rw*.img; do
-                if [ -f "${_img}" ]; then
-                    _img_count=$((_img_count + 1))
-                    _img_list="${_img_list}${_img_list:+ }${_img}"
-                    echo "    ${C_NUM}${_img_count}${C_OFF}) ${_img} ($(${BB:+$BB }du -h "${_img}" | ${BB:+$BB }awk '{print $1}'))"
-                fi
-            done
-            if [ "${_img_count}" -eq 0 ]; then
-                log "No RW super images found in ${OUTPUTDIR}"
-                log "Please place the image file in ${OUTPUTDIR}"
-            else
-                echo ""
-                printf '%s' "${C_PROMPT}  Select image [1-${_img_count}]: ${C_OFF}"
-                read -r _img_choice
-                echo ""
-                _idx=0
-                _chosen=""
-                for _img in ${_img_list}; do
-                    _idx=$((_idx + 1))
-                    if [ "${_idx}" -eq "${_img_choice}" ] 2>/dev/null; then
-                        _chosen="${_img}"
-                        break
-                    fi
-                done
-                if [ -n "${_chosen}" ]; then
+            if [ "${SUPERRW_NONINTERACTIVE:-}" = "1" ]; then
+                _chosen="${SUPERRW_FLASH_IMAGE:-${OUTPUTDIR}/super_rw.img}"
+                if [ -f "${_chosen}" ]; then
                     ro2rw_flash_super "${_chosen}"
                 else
-                    log "Invalid selection: ${_img_choice}"
+                    die "RW super image not found at ${_chosen}"
                 fi
+            else
+                echo ""
+                echo "${C_HDR}  RW super images (${OUTPUTDIR})${C_OFF}"
+                echo "${C_RULE}  ==========================================${C_OFF}"
+                echo ""
+                _img_list=""
+                _img_count=0
+                for _img in "${OUTPUTDIR}"/super_rw*.img; do
+                    if [ -f "${_img}" ]; then
+                        _img_count=$((_img_count + 1))
+                        _img_list="${_img_list}${_img_list:+ }${_img}"
+                        echo "    ${C_NUM}${_img_count}${C_OFF}) ${_img} ($(${BB:+$BB }du -h "${_img}" | ${BB:+$BB }awk '{print $1}'))"
+                    fi
+                done
+                if [ "${_img_count}" -eq 0 ]; then
+                    log "No RW super images found in ${OUTPUTDIR}"
+                    log "Please place the image file in ${OUTPUTDIR}"
+                else
+                    echo ""
+                    printf '%s' "${C_PROMPT}  Select image [1-${_img_count}]: ${C_OFF}"
+                    read -r _img_choice
+                    echo ""
+                    _idx=0
+                    _chosen=""
+                    for _img in ${_img_list}; do
+                        _idx=$((_idx + 1))
+                        if [ "${_idx}" -eq "${_img_choice}" ] 2>/dev/null; then
+                            _chosen="${_img}"
+                            break
+                        fi
+                    done
+                    if [ -n "${_chosen}" ]; then
+                        ro2rw_flash_super "${_chosen}"
+                    else
+                        log "Invalid selection: ${_img_choice}"
+                    fi
+                fi
+                unset _img_list _img_count _img _img_choice _idx _chosen
             fi
-            unset _img_list _img_count _img _img_choice _idx _chosen
             ;;
         5)
             if [ -f "${BACKUPDIR}/super_backup.img" ]; then

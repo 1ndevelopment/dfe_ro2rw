@@ -1,166 +1,120 @@
-# DFE + RO2RW Universal Script
+<div align="center">
 
-A universal shell script for rooted Android 10+ devices that **disables force encryption (DFE)** and converts **read-only (RO) dynamic super partitions to read-write (RW)**.
+# DFE + RO2RW Universal — AROMA-Next Edition
 
-It handles extraction, conversion, patching, and repacking of dynamic partitions automatically, directly on the device.
+**Convert Read-Only Android 10+ Dynamic `super` Partitions (`EROFS` / `F2FS` / `RO-EXT4`) to Read-Write (`EXT4`) & Disable Force Encryption (`DFE`) — Directly in Custom Recovery with a Material 3 Touch GUI!**
+
+[![Build & Release](https://github.com/Miustone/dfe_ro2rw/actions/workflows/release.yml/badge.svg)](https://github.com/Miustone/dfe_ro2rw/actions/workflows/release.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/Miustone/dfe_ro2rw?include_prereleases&label=Release&color=0099CC)](https://github.com/Miustone/dfe_ro2rw/releases)
+[![UI Engine](https://img.shields.io/badge/UI-ANI%20V26.11--RC5%20%2B%20ANF-0099CC)](https://github.com/Miustone/AROMA-Next-Installer)
+[![CI Action](https://img.shields.io/badge/CI-aroma--next--action%40v1-6f42c1)](https://github.com/Miustone/aroma-next-action)
+[![Upstream](https://img.shields.io/badge/Upstream-1ndevelopment%2Fdfe__ro2rw-222222)](https://github.com/1ndevelopment/dfe_ro2rw)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
+[Quick Start (Recovery ZIP)](#quick-start-custom-recovery-touch-gui) • [Features](#features) • [Zero-Bloat CI Magic](#zero-bloat-ci-magic-miustonearoma-next-actionv1) • [CLI & Linux Usage](#cli-termux--linux-image-mode) • [Changelog](CHANGELOG.md)
+
+</div>
 
 ---
 
-## ⚠️ Disclaimer
+> [!CAUTION]
+> **Use at your own risk!** Modifying the `super` partition or disabling encryption can cause bootloops, data loss, or require reflashing stock `super`/`vbmeta`. Make sure you have **10–15 GB free storage**, a full backup of important data, and Fastboot / Custom Recovery access. If your ROM enforces **AVB / dm-verity**, disable verification on `vbmeta`:
+> ```bash
+> fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img
+> ```
 
-**Use this script at your own risk.** Modifying the `super` partition or disabling encryption can cause bootloops, data loss, or a soft-bricked device. Make sure you have a way to recover (e.g., Fastboot, custom recovery, or a stock ROM flashing tool) and back up important data before proceeding.
+---
+
+## Quick Start (Custom Recovery Touch GUI)
+
+No PC, no `adb push`, no typing terminal menus:
+
+1. Download **`DFE-RO2RW-ANI.zip`** from **[GitHub Releases](https://github.com/Miustone/dfe_ro2rw/releases)** and copy it to your phone.
+2. Flash it in **Custom Recovery** (**TWRP**, **OrangeFox**, **AERA Recovery**, **PitchBlack**) — launches the full **60–120Hz AMOLED Modern Material 3 Touch GUI** (`ANI`, with automatic Volume Key fallback if a recovery locks DRM).
+3. **Screen 1 (Live Pre-Flight Dashboard):** Automatically detects your device, active A/B slot, `super` block device & exact size in GB, live free space on `/data`, `/sdcard`, and external MicroSD, plus any existing `super_backup.img`.
+4. **Screen 2 (Operation Hub):** Pick **RO2RW Only**, **DFE + RO2RW**, **DFE Only**, **Flash Existing RW `super`**, **Restore Original `super` Backup**, or launch **AROMA-Next-Filemanager (`ANF`)**.
+5. **Screen 3–5 (Workspace, Safe Mode & Extra RW Slider):** Pick your fastest/largest workspace, choose **Build Only (Safe)** vs. **Build & Direct Flash**, toggle backup, and set extra free RW EXT4 space per partition (`0–512 MB` via interactive `slider(...)`).
+6. **Screen 6–7 (Review, Confirmation & Live Log):** Review everything, confirm any live partition write, watch real-time progress & logs, and reboot cleanly!
 
 ---
 
 ## Features
 
-- **Disable Force Encryption (DFE):**
-  - Live-patches `fstab` and `.rc` files across `vendor`, `system`, and other partitions.
-  - Patches boot image ramdisks (`boot`, `vendor_boot`, `init_boot`).
-  - Hides encryption flags so the system does not re-encrypt `/data`.
-- **RO2RW (read-only to read-write):**
-  - Dumps the existing `super` partition.
-  - Extracts logical partitions (e.g., `system`, `vendor`, `product`).
-  - Converts read-only filesystems such as **EROFS** and **F2FS** into read-write **EXT4** images.
-  - Tunes EXT4 partitions that are already EXT4 but mounted read-only.
-  - Repacks a new read-write capable `super` partition image.
-- **Combined DFE + RO2RW:** runs both procedures in one go.
-- **Standalone execution:** ships with the required binaries (`lpdump`, `lpmake`, `lpunpack`, `magiskboot`, `make_ext4fs`, `erofs`, etc.) and runs natively on Android via shell.
-- **Workspace flexibility:** choose the working directory (internal `/data`, internal storage `/sdcard`, or an external MicroSD card) so you have enough free space.
-- **Built-in backup and restore:** automatically backs up the original `super` image and can restore it if needed.
+- **RO2RW (Read-Only to Read-Write Dynamic `super`):**
+  - Dumps the live `super` block device (`lpdump` / `lpunpack`).
+  - Converts read-only **EROFS**, **F2FS**, and **RO-EXT4** logical partitions (`system`, `vendor`, `product`, `system_ext`, `odm`, ...) into writable **EXT4** images (`make_ext4fs`, `erofs`, `e2fsck`, `resize2fs`).
+  - Optional extra free RW headroom per partition (`SUPERRW_EXTRA_MB`, `0–512 MB` via ANI `slider(...)`) with automatic safe shrink-to-fit (`resize2fs -M`) if the total approaches the `super` device budget.
+  - Repacks a valid `super_rw.img` (`lpmake`) preserving exact slot metadata & partition groups.
+- **Disable Force Encryption (`DFE`):**
+  - Patches `fstab.*` and `.rc` files across converted/live partitions.
+  - Unpacks, patches, backs up, and repacks `boot`, `vendor_boot`, and `init_boot` ramdisks via `magiskboot`.
+- **Built-In Safety Guards & Recovery Fixes:**
+  - Defaults to **Build Only (Safe)** first so you can inspect `output/super_rw.img` before flashing (or enable **Direct Flash** with an explicit confirmation gate).
+  - Automatically unmounts Recovery-mounted logical partitions (`/system_root`, `/vendor`, `/product`, ...) before writing to `super`.
+  - Uses `/sbin/sh` / `/system/bin/sh` wrapper shebangs instead of `/usr/bin/env sh` so bundled tools execute reliably in TWRP, OrangeFox, and AERA Recovery.
+  - Automatic `super_backup.img` creation + 1-tap **Restore Original `super` Backup** + integrated **`ANF` Filemanager**.
 
 ---
 
-## Requirements
+## Zero-Bloat CI Magic (`Miustone/aroma-next-action@v1`)
 
-1. **Root access:** Magisk or KernelSU must be installed.
-2. **Android 10+:** the device must use dynamic partitions (`super` partition).
-3. **Architecture:** supports `arm64` and `arm32` devices (place the matching `arm64`/`arm32` directory with binaries next to the script). Also runs on Termux and regular `x86_64` Linux shells (uses host system tools where bundled binaries are absent; Android-only steps such as live DFE and direct flashing are skipped with a message there — use image-file mode, see below).
-4. **Storage space:** you need enough free storage to dump and rebuild the `super` partition. At least **10GB to 15GB** free is recommended, depending on your device's `super` partition size.
+Notice there are **zero ~6 MB `ANI` binaries, zero fonts, and zero theme PNGs committed to this repository!**
 
----
-
-## Usage Instructions
-
-1. **Transfer files to the device:**
-   Push the `dfe_ro2rw.sh` script and the accompanying `arm64`/`arm32` directories to the device. `/data/local/tmp` is recommended for speed and permission stability.
-   ```bash
-   adb push . /data/local/tmp/dfe_ro2rw
-   adb shell
-   ```
-
-2. **Run as root:**
-   ```bash
-   su
-   cd /data/local/tmp/dfe_ro2rw
-   sh dfe_ro2rw.sh
-   ```
-
-3. **Follow the interactive menu:**
-   First choose a workspace storage location — pick the one with the most free space.
-
-   Then the main menu appears:
-   ```text
-     DFE + RO2RW Tool
-     ==========================================
-
-       1) Disable Force Encryption (DFE only)
-       2) RO2RW (convert super to read-write)
-       3) DFE + RO2RW (both)
-
-       4) Flash existing RW super image
-       5) Restore original super from backup
-
-       6) Exit
-   ```
-   Select the option you want.
-
-### Running on Termux / regular Linux (image-file mode)
-
-On non-Android shells there are no `/dev/block` devices, so point the script
-at a dumped super image instead of a block device:
-
-```bash
-sh dfe_ro2rw.sh /path/to/super.img
-# equivalent: SUPERRW_SUPER_IMG=/path/to/super.img sh dfe_ro2rw.sh
+```text
+  dfe_ro2rw Repo (Pure Script + arm64/arm32 Tools)   Miustone/AROMA-Next-Installer (Release)
+  ├─ dfe_ro2rw.sh + bin/{arm64,arm32}/*.tar.gz       ├─ arm64-v8a & armeabi-v7a ANI+ANF binaries
+  ├─ META-INF/.../aroma-config + dfe-{probe,sum}.sh  ├─ AMOLED Modern + 7 Classic Themes
+  └─ META-INF/.../update-binary-installer            ├─ 17 Material 3 Icons + 7 SIL OFL Fonts
+                         │                           └─ update-binary & updater-script
+                         └─────────────┬─────────────┘
+                                       ▼
+                  [ Miustone/aroma-next-action@v1 (template: installer) ]
+                   + Automated Verification Suite (tests/test_dfe_ro2rw.py)
+                                       │
+                                       ▼
+                     dist/DFE-RO2RW-ANI.zip  (Ready to flash in Recovery!)
 ```
 
-Optional environment overrides:
+### Building & Testing Locally
+```bash
+# Build dist/DFE-RO2RW-ANI.zip (auto-fetches & caches ANI into .aroma-cache/, omits x86_64 archive)
+python3 build.py
+
+# Run 4-stage automated verification suite (ZIP audit, Edify parser, POSIX sh -n, mock Recovery probe)
+python3 tests/test_dfe_ro2rw.py
+```
+
+---
+
+## CLI, Termux & Linux Image Mode
+
+100% of upstream `dfe_ro2rw.sh` interactive CLI & off-device Linux image-file functionality is preserved untouched:
+
+```bash
+# Interactive root shell on Android:
+su -c 'sh dfe_ro2rw.sh'
+
+# Off-device Linux / Termux image-file mode:
+sh dfe_ro2rw.sh /path/to/super.img
+```
+
+### Environment Variable Overrides (Non-Interactive & Automation)
 
 | Variable | Effect |
-|---|---|
-| `SUPERRW_TMPDIR` | Workspace root (default: `/data/local/tmp/superrw` on Android, `$PREFIX/tmp/superrw` on Termux, `/tmp/superrw` on Linux) |
-| `SUPERRW_SUPER_IMG` | Super image file to work on (same as passing it as the first argument) |
-| `SUPERRW_SUPER_BLOCK` | Explicit super block device (Android) |
-| `SUPERRW_NONINTERACTIVE` | Skip the interactive workspace prompt, use defaults |
-
-Notes: root is only required on Android (Linux warns and continues).
-Android-only steps (live DFE, boot-image patching, direct `dd` flashing)
-are skipped off-device — flash the produced image with
-`fastboot flash super super_rw.img` instead.
-
-### Menu Options Explained
-
-- **Option 1 (DFE only):** modifies the currently booted system to disable encryption. Reboot after completion. If the device was previously encrypted, you may need to format data via recovery first.
-- **Option 2 (RO2RW):** builds a new `super_rw.img` file without changing encryption. Flash it with Option 4 or manually via Fastboot (`fastboot flash super super_rw.img`).
-- **Option 3 (DFE + RO2RW):** converts the system to RW and applies DFE patches to the newly built image at the same time.
-- **Option 4 (Flash image):** scans the workspace for generated `super_rw.img` files and flashes via `dd`. *(If `dd` fails because partitions are locked, reboot to fastboot/bootloader and flash manually.)*
-- **Option 5 (Restore):** restores the `super_backup.img` created during Option 2 or 3.
+| :--- | :--- |
+| `SUPERRW_TMPDIR` | Workspace root (e.g. `/data/local/tmp/superrw`, `/sdcard/superrw`) |
+| `SUPERRW_SUPER_IMG` | Work on a dumped `super.img` file instead of `/dev/block/.../super` |
+| `SUPERRW_SUPER_BLOCK` | Explicit `super` block device path |
+| `SUPERRW_NONINTERACTIVE=1` | Skip interactive terminal prompts (used by `ANI` & CI automation) |
+| `SUPERRW_ACTION` | `1`=DFE only, `2`=RO2RW only, `3`=DFE+RO2RW, `4`=Flash RW image, `5`=Restore backup |
+| `SUPERRW_SKIP_BACKUP` | `1` to skip creating `super_backup.img` (default `0`) |
+| `SUPERRW_OVERWRITE_BACKUP` | `1` to overwrite an existing `super_backup.img` (default `0`) |
+| `SUPERRW_AUTO_FLASH` | `1` to flash `output/super_rw.img` automatically after conversion (requires `SUPERRW_CONFIRM_FLASH=1`) |
+| `SUPERRW_EXTRA_MB` | Extra free EXT4 headroom in MB per converted partition (e.g. `64`, auto-shrunk if needed) |
 
 ---
 
-## Flashing the Patched Super
+## Credits & Licenses
 
-The build step only creates the image — it does not flash it. The result is
-`<workspace>/output/super_rw.img`, with the original kept at
-`<workspace>/backup/super_backup.img` (workspace depends on what you picked,
-e.g. `/data/local/tmp/superrw`, `/sdcard/superrw`, or `<sdcard>/superrw`).
-
-Pick one method:
-
-### 1. On-device flash (Option 4)
-
-1. Run the script again and choose **4) Flash existing RW super image**.
-2. Select the `super_rw.img` from the list (it scans `<workspace>/output/super_rw*.img`).
-3. Confirm the overwrite prompt (`[y/N]`). The script sets the super block
-   read-write if possible and writes with `dd`.
-4. If `dd` fails (locked partition), fall back to Fastboot below.
-
-To revert, choose **5) Restore original super from backup** — it flashes
-`super_backup.img` through the same path.
-
-### 2. Manual Fastboot flash (required off-device, fallback on-device)
-
-Use this when `dd` fails, or when you built the image on Termux / Linux.
-Copy `super_rw.img` to your PC first (`adb pull` / USB), then:
-
-```bash
-fastboot flash super super_rw.img
-fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img
-fastboot reboot
-```
-
-The `vbmeta` step matches what the script prints when patching boot images
-with verification enabled — skip it only if you know your setup does not
-need it. After flashing, wipe `/data` (Format Data in recovery) if this is
-your first boot with DFE on a previously encrypted device, then reboot.
-
----
-
-## Troubleshooting
-
-- **"Could not find super partition block device":** the device may not use standard dynamic partitions, or the block mapping is non-standard.
-- **Out of space / No space left on device:** dumping and rebuilding the `super` partition takes 4GB–8GB or more. Use an external MicroSD card as the workspace if internal storage is full.
-- **Bootloop after flashing:**
-  - If you applied DFE on a previously encrypted device, wipe `/data` (Format Data).
-  - Re-flash the original super backup via Fastboot: `fastboot flash super super_backup.img`.
-
----
-
-## Credits & Acknowledgements
-
-This script builds on concepts and tools from community projects:
-- **DFE-NEO v2** by leegarchat
-- **SystemRW / RO2RW** by lebigmac1
-- **SuperRW** by munjeni
-- Utilities such as `magiskboot` (topjohnwu), `lpmake`/`lpunpack` (AOSP/LonelyHacking), and standard Android build tools.
+- **Core `dfe_ro2rw.sh` Engine & Binaries:** **[1ndevelopment](https://github.com/1ndevelopment/dfe_ro2rw)** (Jacy Kincade — MIT License) — referencing DFE-NEO v2, SystemRW (`lebigmac1`), RO2RW & SuperRW.
+- **AROMA-Next-Installer (`ANI`), Filemanager (`ANF`), Recovery Integration & `aroma-next-action`:** **[Miustone](https://github.com/Miustone/AROMA-Next-Installer)** (MIT / Apache License 2.0, based on 2013 Ahmad Amarullah `amarullz`).
