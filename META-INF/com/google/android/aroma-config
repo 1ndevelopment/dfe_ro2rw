@@ -1,0 +1,192 @@
+###
+# DFE + RO2RW Universal — AROMA-Next-Installer (ANI) Configuration
+# Full 60-120Hz AMOLED Modern Material 3 Touch GUI in Custom Recovery
+# (+ automatic native C Volume Key Selector fallback on locked displays)
+###
+
+ini_set("rom_name",    "DFE + RO2RW Universal");
+ini_set("rom_version", "v1.0-ANI");
+ini_set("rom_author",  "1ndevelopment (ANI UI: Miustone)");
+ini_set("rom_device",  "Android 10+ Dynamic Super (arm64/arm32)");
+ini_set("rom_date",    "2026");
+
+anisplash(
+    2,
+    "splash/a1", 320,
+    "splash/a2", 28,
+    "splash/a3", 28,
+    "splash/a4", 28,
+    "splash/a5", 28,
+    "splash/a6", 28
+);
+
+fontresload("0", "ttf/GoogleSans-Regular.ttf;ttf/Roboto-Regular.ttf;ttf/DroidSansFallback.ttf;", "12");
+fontresload("1", "ttf/GoogleSans-Regular.ttf;ttf/Roboto-Regular.ttf;ttf/DroidSansFallback.ttf;", "14");
+
+theme("amoled");
+
+# Live hardware, super partition, slot & free storage pre-flight probe
+ziptotmp("META-INF/com/google/android/dfe-probe.sh", "dfe-probe.sh");
+exec("/sbin/sh", "/tmp/aroma/dfe-probe.sh");
+
+if prop("probe.prop", "super_ok") != "1" then
+  alert(
+    "Super Partition Notice",
+    "<b>Dynamic super block device was not detected!</b>\n\n" +
+    "Detected: " + prop("probe.prop", "super_dev") + "\n\n" +
+    "RO2RW requires an Android 10+ device with a dynamic super partition.\n" +
+    "You can still explore the menu or use ANF safely.",
+    "@alert"
+  );
+endif;
+
+if prop("probe.prop", "has_backup") == "1" then
+  setvar("bak_line", "<b>Existing Backup:</b> <#00AA55>Found</#> (" + prop("probe.prop", "backup_loc") + ")\n");
+else
+  setvar("bak_line", "<b>Existing Backup:</b> None yet (will be created)\n");
+endif;
+
+# ==============================================================================
+# SCREEN 1: Welcome & Live Super Partition Dashboard
+# ==============================================================================
+viewbox(
+  "DFE + RO2RW Universal",
+  "<b>Convert Dynamic super.img to Read-Write (EXT4) &amp; Disable Force Encryption</b>\n\n" +
+  "<b>Device:</b> " + prop("probe.prop", "device_info") + "\n" +
+  "<b>Active Slot:</b> <#selectbg_g>" + prop("probe.prop", "slot") + "</#>\n" +
+  "<b>Super Partition:</b> " + prop("probe.prop", "super_dev") + " (<b>" + prop("probe.prop", "super_gb") + " GB</b>)\n" +
+  "<b>Free Space:</b> /data " + prop("probe.prop", "data_free") + " GB • /sdcard " + prop("probe.prop", "sdcard_free") + " GB\n" +
+  getvar("bak_line") + "\n" +
+  "<#E67E22><b>Disclaimer:</b></#> <i>Modifying super or disabling encryption carries bootloop/data-loss risk. Keep 10-15 GB free &amp; back up important data first!</i>",
+  "@welcome"
+);
+
+# ==============================================================================
+# SCREEN 2: Main Action Hub
+# ==============================================================================
+menubox(
+  "Select Operation",
+  "Choose what to run on your device, or launch ANF:",
+  "@personalize",
+  "action.prop",
+  "RO2RW Only (Recommended)",         "Convert EROFS / F2FS / RO-EXT4 super -> RW EXT4",         "@install",
+  "DFE + RO2RW (Combined)",           "Disable Force Encryption AND convert super to RW EXT4",   "@customize",
+  "DFE Only (Disable Encryption)",    "Patch fstab, .rc & boot/vendor_boot/init_boot ramdisks",  "@alert",
+  "Flash Existing RW super Image",    "Flash previously built output/super_rw.img to super",     "@update",
+  "Restore Original super Backup",    "Emergency 1-tap restore from backup/super_backup.img",    "@confirm",
+  "AROMA-Next-Filemanager (ANF)",     "Browse storage, logs, partitions & Bootloop-Saver",       "@apps"
+);
+
+if prop("action.prop", "selected") == "6" then
+  filemanager("/data/local/tmp");
+  back("1");
+endif;
+
+# ==============================================================================
+# SCREEN 3: Workspace Storage Location (Live Free GB!)
+# ==============================================================================
+if prop("probe.prop", "has_ext_sd") == "1" then
+  selectbox(
+    "Workspace Storage Location",
+    "Choose the drive with at least 10-15 GB free for dumping & repacking super:",
+    "@apps",
+    "workspace.prop",
+    "Internal /data (Recommended, Fast)", "Path: /data/local/tmp/superrw (" + prop("probe.prop", "data_free") + " GB free)", 1,
+    "Internal Storage (/sdcard/superrw)", "Easy access from Android/PC (" + prop("probe.prop", "sdcard_free") + " GB free)", 0,
+    "External MicroSD Card",              "Path: " + prop("probe.prop", "ext_sd") + "/superrw (" + prop("probe.prop", "ext_free") + " GB free)", 0
+  );
+else
+  selectbox(
+    "Workspace Storage Location",
+    "Choose the drive with at least 10-15 GB free for dumping & repacking super:",
+    "@apps",
+    "workspace.prop",
+    "Internal /data (Recommended, Fast)", "Path: /data/local/tmp/superrw (" + prop("probe.prop", "data_free") + " GB free)", 1,
+    "Internal Storage (/sdcard/superrw)", "Easy access from Android/PC (" + prop("probe.prop", "sdcard_free") + " GB free)", 0
+  );
+endif;
+
+# ==============================================================================
+# SCREEN 4 & 5: RO2RW Conversion Options + Extra Free Space Slider
+# ==============================================================================
+if prop("action.prop", "selected") == "1" || prop("action.prop", "selected") == "2" then
+  form(
+    "Conversion & Safety Options",
+    "Choose Build-Only vs. Direct Flash and backup behavior:",
+    "@customize",
+    "options.prop",
+    "flash_mode",      "Flash Strategy",                                         "",                                                          "group",
+    "build_only",      "Build Only (Safe — Recommended First Run)",              "Writes output/super_rw.img without touching live super",    "select.selected",
+    "direct_flash",    "<#DC2626>[!!]</#> Build & Direct Flash super",           "Automatically overwrites super block device after build",   "select",
+    "grp_bak",         "Backup Safety",                                          "",                                                          "group",
+    "create_backup",   "Create / Keep super_backup.img",                         "Backs up original stock super before conversion",           "check.checked",
+    "overwrite_backup","Overwrite existing super_backup.img",                    "Replace an existing backup if already present",             "check"
+  );
+
+  slider(
+    "Extra RW Free Space",
+    "Optional extra free EXT4 space per converted partition (auto-shrunk if super budget is tight):",
+    "@personalize",
+    "headroom.prop",
+    "extra_mb",
+    "0",
+    "512",
+    "32",
+    "64",
+    "MB"
+  );
+endif;
+
+# ==============================================================================
+# SCREEN 6: Review Summary & Explicit Danger Confirmation
+# ==============================================================================
+ziptotmp("META-INF/com/google/android/dfe-summary.sh", "dfe-summary.sh");
+exec("/sbin/sh", "/tmp/aroma/dfe-summary.sh");
+
+textbox(
+  "Review Configuration",
+  "Verify every parameter carefully before starting:",
+  "@confirm",
+  readtmpfile("summary.txt")
+);
+
+if prop("summary.prop", "is_danger") == "1" then
+  if confirm(
+    "Confirm Partition Write",
+    "<b>WARNING:</b> This operation writes directly to device partitions (<b>" + prop("summary.prop", "action_name") + "</b>).\n\n" +
+    "Make sure your battery is charged, AVB/vbmeta is handled if required, and you have a stock backup.\n\n" +
+    "Proceed now?",
+    "@alert",
+    "Yes, Proceed",
+    "Go Back"
+  ) == "no" then
+    back("2");
+  endif;
+endif;
+
+# ==============================================================================
+# SCREEN 7: Live Execution & Output
+# ==============================================================================
+setvar("retstatus",
+  install(
+    "Running DFE + RO2RW",
+    "Dumping, converting and repacking super — this can take several minutes...",
+    "@install",
+    "Operation finished!"
+  )
+);
+
+ini_set("text_next", "Finish");
+
+if checkviewbox(
+  "DFE + RO2RW Finished",
+  "<b>" + prop("summary.prop", "action_name") + "</b> finished with exit code <b>" + getvar("retstatus") + "</b>.\n\n" +
+  "<b>Workspace:</b> " + prop("summary.prop", "workspace") + "\n" +
+  "<b>Full Log:</b> " + prop("summary.prop", "workspace") + "/dfe_ro2rw.log\n\n" +
+  "<i>Tip: Remember to disable AVB/verity on vbmeta via fastboot if your ROM enforces dm-verity!</i>",
+  "@finish",
+  "Reboot device now",
+  "0"
+) == "1" then
+  reboot("onfinish");
+endif;

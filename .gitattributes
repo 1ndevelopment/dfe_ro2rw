@@ -1,0 +1,5 @@
+*.sh text eol=lf
+*.prop text eol=lf
+*.edify text eol=lf
+aroma-config text eol=lf
+update-binary-installer text eol=lf
