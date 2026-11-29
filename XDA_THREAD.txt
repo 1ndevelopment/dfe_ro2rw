@@ -1,0 +1,83 @@
+[CENTER][SIZE=6][B][COLOR=#0099CC]DFE + RO2RW Universal[/COLOR] — AROMA-Next Edition[/B][/SIZE]
+[SIZE=3]Convert Read-Only Android 10+ Dynamic [ICODE]super[/ICODE] Partitions ([B]EROFS / F2FS / RO-EXT4[/B]) to [B][COLOR=#00AA55]Read-Write (EXT4)[/COLOR][/B] & Disable Force Encryption ([B]DFE[/B]) — Powered by [B][COLOR=#0099CC]AROMA-Next-Installer (ANI)[/COLOR][/B] & [B]1ndevelopment/dfe_ro2rw[/B][/SIZE]
+[COLOR=#7F8C8D][I]60–120Hz AMOLED Modern Material 3 Touch GUI • Zero PC / ADB Required • Interactive Extra RW Space Slider • Safe Build-Only Mode • 1-Tap Backup Restore • Built-in ANF Bootloop-Saver[/I][/COLOR][/CENTER]
+
+[CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
+
+[SIZE=5][B][COLOR=#DC2626]⚠️ Disclaimer & Prerequisites[/COLOR][/B][/SIZE]
+[B]Use at your own risk![/B] Modifying the dynamic [ICODE]super[/ICODE] partition or disabling forced encryption can cause bootloops, data loss, or require reflashing stock [ICODE]super[/ICODE]/[ICODE]vbmeta[/ICODE].
+[LIST]
+[*][B]Storage Required:[/B] At least [B]10–15 GB free[/B] on [ICODE]/data[/ICODE], [ICODE]/sdcard[/ICODE], or an external MicroSD card (for dumping, converting, backing up & repacking [ICODE]super[/ICODE]).
+[*][B]Android 10+ Dynamic Partitions:[/B] Requires a device with a dynamic [ICODE]super[/ICODE] partition ([ICODE]arm64-v8a[/ICODE] & [ICODE]armeabi-v7a[/ICODE] supported).
+[*][B]AVB / dm-verity Note:[/B] If your ROM enforces Android Verified Boot on [ICODE]vbmeta[/ICODE], disable verification via Fastboot after flashing an RW [ICODE]super[/ICODE]:
+  [CODE]fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img[/CODE]
+[/LIST]
+
+[CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
+
+[SIZE=5][B][COLOR=#0099CC]Screenshots[/COLOR][/B][/SIZE] [COLOR=#7F8C8D](AMOLED Modern Material 3 UI + Google Sans — Screenshots captured on Pixel 7 Pro coming soon!)[/COLOR]
+[SPOILER="Click to view Screenshots (Coming Soon — Pixel 7 Pro • OrangeFox R12.0)"]
+[CENTER][COLOR=#7F8C8D][I]Live QHD+ Recovery Touch-GUI screenshots will be added here shortly![/I][/COLOR][/CENTER]
+[/SPOILER]
+
+[CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
+
+[SIZE=5][B][COLOR=#0099CC]What is DFE + RO2RW (AROMA-Next Edition)?[/COLOR][/B][/SIZE]
+Modern Android 10–17+ devices lock [ICODE]/system[/ICODE], [ICODE]/vendor[/ICODE], [ICODE]/product[/ICODE], and [ICODE]/system_ext[/ICODE] behind read-only [B]EROFS[/B], [B]F2FS[/B], or deduplicated [B]RO-EXT4[/B] inside the dynamic [ICODE]super[/ICODE] partition.
+
+Combining **[URL=https://github.com/1ndevelopment/dfe_ro2rw]1ndevelopment's Universal DFE + RO2RW engine[/URL]** with **[URL=https://xdaforums.com/t/aroma-next-installer.4809387/]AROMA-Next-Installer (ANI) V26.11-RC5[/URL]** brings back true old-school, user-oriented Android modding directly inside Custom Recovery — [B]no PC, no ADB push, and no terminal menus required![/B]
+
+[SIZE=4][B][COLOR=#0099CC]Highlights[/COLOR][/B][/SIZE]
+[LIST]
+[*][B][COLOR=#00AA55]RO2RW (EROFS / F2FS / RO-EXT4 → RW EXT4):[/COLOR][/B] Dumps [ICODE]super[/ICODE] ([ICODE]lpdump[/ICODE] / [ICODE]lpunpack[/ICODE]), converts read-only logical partitions to writable [ICODE]EXT4[/ICODE] ([ICODE]erofs[/ICODE], [ICODE]make_ext4fs[/ICODE], [ICODE]e2fsck[/ICODE], [ICODE]resize2fs[/ICODE]), and repacks a clean [ICODE]super_rw.img[/ICODE] ([ICODE]lpmake[/ICODE]) preserving exact slot metadata & partition groups.
+[*][B][COLOR=#0099CC]Interactive Extra RW Free Space Slider (0–512 MB):[/COLOR][/B] Use ANI's Material 3 [ICODE]slider(...)[/ICODE] to dial in extra free EXT4 headroom per converted partition — with automatic safe [ICODE]resize2fs -M[/ICODE] shrink-to-fit if the total approaches the [ICODE]super[/ICODE] device budget!
+[*][B][COLOR=#E67E22]Disable Force Encryption (DFE):[/COLOR][/B] Patches [ICODE]fstab.*[/ICODE] and [ICODE].rc[/ICODE] files across partitions plus [ICODE]boot[/ICODE], [ICODE]vendor_boot[/ICODE], and [ICODE]init_boot[/ICODE] ramdisks via [ICODE]magiskboot[/ICODE] (automatically backing up stock boot images first).
+[*][B][COLOR=#00AA55]Live Pre-Flight Dashboard & Safety Guards:[/COLOR][/B]
+  [LIST]
+  [*]Automatically detects your device model, active A/B slot, [ICODE]super[/ICODE] block device & exact GB size, live free space on [ICODE]/data[/ICODE], [ICODE]/sdcard[/ICODE] & MicroSD, and any existing [ICODE]super_backup.img[/ICODE].
+  [*]Defaults to [B]Build Only (Safe)[/B] so you can inspect [ICODE]output/super_rw.img[/ICODE] before overwriting live [ICODE]super[/ICODE] — or enable [B]Build & Direct Flash[/B] with an explicit confirmation gate.
+  [*]Automatically unmounts Recovery-mounted logical partitions ([ICODE]/system_root[/ICODE], [ICODE]/vendor[/ICODE], [ICODE]/product[/ICODE], ...) before writing to [ICODE]super[/ICODE].
+  [*]Includes 1-tap [B]Restore Original super Backup[/B] AND integrated [B]AROMA-Next-Filemanager (ANF)[/B] right inside the wizard!
+  [/LIST]
+[*][B][COLOR=#9B59B6]Recovery & CLI/Linux Dual Support:[/COLOR][/B] Full 60–120Hz [B]AMOLED Modern Material 3 Touch GUI[/B] in TWRP / OrangeFox / AERA / PitchBlack (with automatic native C Volume Key fallback on locked displays), while keeping 100% of upstream [ICODE]dfe_ro2rw.sh[/ICODE] terminal, Termux & Linux image-file support intact!
+[/LIST]
+
+[CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
+
+[SIZE=5][B][COLOR=#0099CC]Downloads & Installation[/COLOR][/B][/SIZE]
+[B]GitHub Releases:[/B] [URL=https://github.com/Miustone/dfe_ro2rw/releases]https://github.com/Miustone/dfe_ro2rw/releases[/URL]
+
+[LIST=1]
+[*]Download [B][COLOR=#00AA55]DFE-RO2RW-ANI.zip[/COLOR][/B] and copy it to your phone.
+[*]Boot into [B]Custom Recovery[/B] (TWRP / OrangeFox / AERA / PitchBlack) and flash [ICODE]DFE-RO2RW-ANI.zip[/ICODE].
+[*]Check the live [B]Pre-Flight Dashboard[/B] (verify [ICODE]super[/ICODE] device & at least 10–15 GB free space).
+[*]Choose your operation ([B]RO2RW Only[/B], [B]DFE + RO2RW[/B], [B]DFE Only[/B], [B]Flash Existing RW super[/B], or [B]Restore Backup[/B]).
+[*]Pick your workspace ([ICODE]/data/local/tmp/superrw[/ICODE], [ICODE]/sdcard/superrw[/ICODE], or MicroSD), choose [B]Build Only (Safe)[/B] or [B]Direct Flash[/B], and set your extra RW headroom with the slider.
+[*]Review your configuration, confirm any live write, watch the live progress & log, and reboot!
+[/LIST]
+
+[CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
+
+[SIZE=5][B][COLOR=#E67E22]Zero-Bloat CI & CLI Automation[/COLOR][/B][/SIZE]
+[SPOILER="Click to expand Automation Env Vars & Zero-Bloat CI Details"]
+This repository commits [B]zero ~6 MB ANI binaries, fonts, or themes[/B] into Git — GitHub Actions automatically fetches and merges the latest [B]ANI + ANF[/B] release using [URL=https://github.com/Miustone/aroma-next-action][ICODE]Miustone/aroma-next-action@v1[/ICODE][/URL] ([ICODE]template: installer[/ICODE]) and runs a 4-stage verification suite on every push!
+
+[B]Non-Interactive CLI Variables ([ICODE]SUPERRW_NONINTERACTIVE=1[/ICODE]):[/B]
+[LIST]
+[*][ICODE]SUPERRW_TMPDIR[/ICODE] — Workspace path ([ICODE]/data/local/tmp/superrw[/ICODE], [ICODE]/sdcard/superrw[/ICODE], etc.)
+[*][ICODE]SUPERRW_ACTION[/ICODE] — [ICODE]1[/ICODE]=DFE only, [ICODE]2[/ICODE]=RO2RW only, [ICODE]3[/ICODE]=DFE+RO2RW, [ICODE]4[/ICODE]=Flash RW image, [ICODE]5[/ICODE]=Restore backup
+[*][ICODE]SUPERRW_SKIP_BACKUP[/ICODE] / [ICODE]SUPERRW_OVERWRITE_BACKUP[/ICODE] — Backup control ([ICODE]0[/ICODE]|[ICODE]1[/ICODE])
+[*][ICODE]SUPERRW_AUTO_FLASH=1[/ICODE] + [ICODE]SUPERRW_CONFIRM_FLASH=1[/ICODE] — Direct flash after conversion
+[*][ICODE]SUPERRW_EXTRA_MB[/ICODE] — Extra free EXT4 headroom in MB per converted partition (e.g. [ICODE]64[/ICODE])
+[/LIST]
+[/SPOILER]
+
+[CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
+
+[SIZE=4][B][COLOR=#0099CC]Links & Credits[/COLOR][/B][/SIZE]
+[LIST]
+[*][B]Source, Releases & Changelog (GitHub):[/B] [URL=https://github.com/Miustone/dfe_ro2rw]https://github.com/Miustone/dfe_ro2rw[/URL]
+[*][B]Original DFE + RO2RW Engine & Binaries:[/B] [URL=https://github.com/1ndevelopment/dfe_ro2rw]1ndevelopment (Jacy Kincade — MIT License)[/URL] — referencing DFE-NEO v2, SystemRW ([ICODE]lebigmac1[/ICODE]), RO2RW & SuperRW
+[*][B]Powered by AROMA-Next-Installer (ANI) & aroma-next-action:[/B] [URL=https://github.com/Miustone/AROMA-Next-Installer]ANI GitHub[/URL] • [URL=https://xdaforums.com/t/aroma-next-installer.4809387/]ANI XDA Thread[/URL] • [URL=https://github.com/Miustone/aroma-next-action]aroma-next-action[/URL]
+[*][B]Support:[/B] [URL=https://xdaforums.com/m/miustone.4756773/][COLOR=#00AA55]Miustone[/COLOR][/URL] (XDA & [URL=https://github.com/Miustone]GitHub[/URL])
+[/LIST]
