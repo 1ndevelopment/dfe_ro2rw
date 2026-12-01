@@ -65,15 +65,22 @@ jobs:
             dist/ANI-DFE-RO2RW.zip
             dist/SHA256SUMS.txt
 
+      - name: Refresh rolling latest release cleanly
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --repo "${{ github.repository }}" --cleanup-tag --yes 2>/dev/null || true
+
       - name: Publish GitHub Release (Tag or Rolling Latest)
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ANI-DFE-RO2RW {0}', github.ref_name) || 'ANI-DFE-RO2RW (Latest)' }}
-          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') || contains(github.ref_name, '-PRE') || contains(github.ref_name, '-TEST') }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ANI-DFE-RO2RW {0}', github.ref_name) || format('ANI-DFE-RO2RW (Latest • ANI {0})', steps.ani.outputs.aroma_release) }}
+          prerelease: ${{ contains(github.ref_name, '-PRE') || contains(github.ref_name, '-TEST') }}
           generate_release_notes: true
-          make_latest: ${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-PRE') && !contains(github.ref_name, '-TEST') && 'true' || 'false' }}
+          make_latest: ${{ (contains(github.ref_name, '-PRE') || contains(github.ref_name, '-TEST')) && 'false' || 'true' }}
           files: |
             dist/ANI-DFE-RO2RW.zip
             dist/SHA256SUMS.txt
