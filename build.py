@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local packager for DFE-RO2RW-ANI.zip (AROMA-Next-Installer Edition).
+Local packager for ANI-DFE-RO2RW.zip (AROMA-Next-Installer Edition).
 Fetches AROMA-Next-Installer (ANI) binaries, UI assets & update-binary from
 Miustone/AROMA-Next-Installer releases (cached in .aroma-cache/ or supplied via
 --aroma-zip for offline builds), overlays this repository (dfe_ro2rw.sh, arm64/arm32
@@ -55,7 +55,7 @@ def mode_for(arc: str) -> int:
 
 
 def gh_request(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "dfe-ro2rw-ani/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ani-dfe-ro2rw/1.0"})
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -135,8 +135,8 @@ def build(out_zip: Path, version: str = "latest", local_zip: str = "", archs: se
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Build DFE-RO2RW-ANI flashable ZIP")
-    ap.add_argument("-o", "--output", type=Path, default=ROOT / "dist" / "DFE-RO2RW-ANI.zip")
+    ap = argparse.ArgumentParser(description="Build ANI-DFE-RO2RW flashable ZIP")
+    ap.add_argument("-o", "--output", type=Path, default=ROOT / "dist" / "ANI-DFE-RO2RW.zip")
     ap.add_argument("--aroma-version", default="latest")
     ap.add_argument("--aroma-zip", default="")
     ap.add_argument("--architectures", default="arm64,arm32")

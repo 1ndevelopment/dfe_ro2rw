@@ -1,5 +1,5 @@
 #!/sbin/sh
-# DFE + RO2RW ANI — Build resolved run.env & human-readable summary.txt for Review screen
+# ANI-DFE-RO2RW — Build resolved run.env & human-readable summary.txt for Review screen
 
 AROMA_TMP="${AROMA_TMP:-/tmp/aroma}"
 mkdir -p "$AROMA_TMP"

@@ -1,4 +1,4 @@
-# Changelog — DFE + RO2RW Universal (AROMA-Next Edition)
+# Changelog — ANI-DFE-RO2RW (Universal DFE + RO2RW)
 
 ## v1.0-ANI — 2026-11-29
 - **AROMA-Next-Installer (`ANI`) Touch GUI & `ANF` Recovery Integration:**

@@ -1,11 +1,11 @@
 <div align="center">
 
-# DFE + RO2RW Universal — AROMA-Next Edition
+# ANI-DFE-RO2RW — Universal DFE + RO2RW
 
 **Convert Read-Only Android 10+ Dynamic `super` Partitions (`EROFS` / `F2FS` / `RO-EXT4`) to Read-Write (`EXT4`) & Disable Force Encryption (`DFE`) — Directly in Custom Recovery with a Material 3 Touch GUI!**
 
-[![Build & Release](https://github.com/Miustone/dfe_ro2rw/actions/workflows/release.yml/badge.svg)](https://github.com/Miustone/dfe_ro2rw/actions/workflows/release.yml)
-[![GitHub Release](https://img.shields.io/github/v/release/Miustone/dfe_ro2rw?include_prereleases&label=Release&color=0099CC)](https://github.com/Miustone/dfe_ro2rw/releases)
+[![Build & Release](https://github.com/Miustone/ANI-DFE-RO2RW/actions/workflows/release.yml/badge.svg)](https://github.com/Miustone/ANI-DFE-RO2RW/actions/workflows/release.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/Miustone/ANI-DFE-RO2RW?include_prereleases&label=Release&color=0099CC)](https://github.com/Miustone/ANI-DFE-RO2RW/releases)
 [![UI Engine](https://img.shields.io/badge/UI-ANI%20V26.11--RC5%20%2B%20ANF-0099CC)](https://github.com/Miustone/AROMA-Next-Installer)
 [![CI Action](https://img.shields.io/badge/CI-aroma--next--action%40v1-6f42c1)](https://github.com/Miustone/aroma-next-action)
 [![Upstream](https://img.shields.io/badge/Upstream-1ndevelopment%2Fdfe__ro2rw-222222)](https://github.com/1ndevelopment/dfe_ro2rw)
@@ -29,7 +29,7 @@
 
 No PC, no `adb push`, no typing terminal menus:
 
-1. Download **`DFE-RO2RW-ANI.zip`** from **[GitHub Releases](https://github.com/Miustone/dfe_ro2rw/releases)** and copy it to your phone.
+1. Download **`ANI-DFE-RO2RW.zip`** from **[GitHub Releases](https://github.com/Miustone/ANI-DFE-RO2RW/releases)** and copy it to your phone.
 2. Flash it in **Custom Recovery** (**TWRP**, **OrangeFox**, **AERA Recovery**, **PitchBlack**) — launches the full **60–120Hz AMOLED Modern Material 3 Touch GUI** (`ANI`, with automatic Volume Key fallback if a recovery locks DRM).
 3. **Screen 1 (Live Pre-Flight Dashboard):** Automatically detects your device, active A/B slot, `super` block device & exact size in GB, live free space on `/data`, `/sdcard`, and external MicroSD, plus any existing `super_backup.img`.
 4. **Screen 2 (Operation Hub):** Pick **RO2RW Only**, **DFE + RO2RW**, **DFE Only**, **Flash Existing RW `super`**, **Restore Original `super` Backup**, or launch **AROMA-Next-Filemanager (`ANF`)**.
@@ -61,7 +61,7 @@ No PC, no `adb push`, no typing terminal menus:
 Notice there are **zero ~6 MB `ANI` binaries, zero fonts, and zero theme PNGs committed to this repository!**
 
 ```text
-  dfe_ro2rw Repo (Pure Script + arm64/arm32 Tools)   Miustone/AROMA-Next-Installer (Release)
+  ANI-DFE-RO2RW Repo (Script + arm64/arm32 Tools)   Miustone/AROMA-Next-Installer (Release)
   ├─ dfe_ro2rw.sh + bin/{arm64,arm32}/*.tar.gz       ├─ arm64-v8a & armeabi-v7a ANI+ANF binaries
   ├─ META-INF/.../aroma-config + dfe-{probe,sum}.sh  ├─ AMOLED Modern + 7 Classic Themes
   └─ META-INF/.../update-binary-installer            ├─ 17 Material 3 Icons + 7 SIL OFL Fonts
@@ -72,12 +72,12 @@ Notice there are **zero ~6 MB `ANI` binaries, zero fonts, and zero theme PNGs co
                    + Automated Verification Suite (tests/test_dfe_ro2rw.py)
                                        │
                                        ▼
-                     dist/DFE-RO2RW-ANI.zip  (Ready to flash in Recovery!)
+                     dist/ANI-DFE-RO2RW.zip  (Ready to flash in Recovery!)
 ```
 
 ### Building & Testing Locally
 ```bash
-# Build dist/DFE-RO2RW-ANI.zip (auto-fetches & caches ANI into .aroma-cache/, omits x86_64 archive)
+# Build dist/ANI-DFE-RO2RW.zip (auto-fetches & caches ANI into .aroma-cache/, omits x86_64 archive)
 python3 build.py
 
 # Run 4-stage automated verification suite (ZIP audit, Edify parser, POSIX sh -n, mock Recovery probe)

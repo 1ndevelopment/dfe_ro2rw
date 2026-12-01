@@ -1,4 +1,4 @@
-[CENTER][SIZE=6][B][COLOR=#0099CC]DFE + RO2RW Universal[/COLOR] — AROMA-Next Edition[/B][/SIZE]
+[CENTER][SIZE=6][B][COLOR=#0099CC]ANI-DFE-RO2RW[/COLOR] — AROMA-Next Edition[/B][/SIZE]
 [SIZE=3]Convert Read-Only Android 10+ Dynamic [ICODE]super[/ICODE] Partitions ([B]EROFS / F2FS / RO-EXT4[/B]) to [B][COLOR=#00AA55]Read-Write (EXT4)[/COLOR][/B] & Disable Force Encryption ([B]DFE[/B]) — Powered by [B][COLOR=#0099CC]AROMA-Next-Installer (ANI)[/COLOR][/B] & [B]1ndevelopment/dfe_ro2rw[/B][/SIZE]
 [COLOR=#7F8C8D][I]60–120Hz AMOLED Modern Material 3 Touch GUI • Zero PC / ADB Required • Interactive Extra RW Space Slider • Safe Build-Only Mode • 1-Tap Backup Restore • Built-in ANF Bootloop-Saver[/I][/COLOR][/CENTER]
 
@@ -22,7 +22,7 @@
 
 [CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
 
-[SIZE=5][B][COLOR=#0099CC]What is DFE + RO2RW (AROMA-Next Edition)?[/COLOR][/B][/SIZE]
+[SIZE=5][B][COLOR=#0099CC]What is ANI-DFE-RO2RW?[/COLOR][/B][/SIZE]
 Modern Android 10–17+ devices lock [ICODE]/system[/ICODE], [ICODE]/vendor[/ICODE], [ICODE]/product[/ICODE], and [ICODE]/system_ext[/ICODE] behind read-only [B]EROFS[/B], [B]F2FS[/B], or deduplicated [B]RO-EXT4[/B] inside the dynamic [ICODE]super[/ICODE] partition.
 
 Combining **[URL=https://github.com/1ndevelopment/dfe_ro2rw]1ndevelopment's Universal DFE + RO2RW engine[/URL]** with **[URL=https://xdaforums.com/t/aroma-next-installer.4809387/]AROMA-Next-Installer (ANI) V26.11-RC5[/URL]** brings back true old-school, user-oriented Android modding directly inside Custom Recovery — [B]no PC, no ADB push, and no terminal menus required![/B]
@@ -45,11 +45,11 @@ Combining **[URL=https://github.com/1ndevelopment/dfe_ro2rw]1ndevelopment's Univ
 [CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
 
 [SIZE=5][B][COLOR=#0099CC]Downloads & Installation[/COLOR][/B][/SIZE]
-[B]GitHub Releases:[/B] [URL=https://github.com/Miustone/dfe_ro2rw/releases]https://github.com/Miustone/dfe_ro2rw/releases[/URL]
+[B]GitHub Releases:[/B] [URL=https://github.com/Miustone/ANI-DFE-RO2RW/releases]https://github.com/Miustone/ANI-DFE-RO2RW/releases[/URL]
 
 [LIST=1]
-[*]Download [B][COLOR=#00AA55]DFE-RO2RW-ANI.zip[/COLOR][/B] and copy it to your phone.
-[*]Boot into [B]Custom Recovery[/B] (TWRP / OrangeFox / AERA / PitchBlack) and flash [ICODE]DFE-RO2RW-ANI.zip[/ICODE].
+[*]Download [B][COLOR=#00AA55]ANI-DFE-RO2RW.zip[/COLOR][/B] and copy it to your phone.
+[*]Boot into [B]Custom Recovery[/B] (TWRP / OrangeFox / AERA / PitchBlack) and flash [ICODE]ANI-DFE-RO2RW.zip[/ICODE].
 [*]Check the live [B]Pre-Flight Dashboard[/B] (verify [ICODE]super[/ICODE] device & at least 10–15 GB free space).
 [*]Choose your operation ([B]RO2RW Only[/B], [B]DFE + RO2RW[/B], [B]DFE Only[/B], [B]Flash Existing RW super[/B], or [B]Restore Backup[/B]).
 [*]Pick your workspace ([ICODE]/data/local/tmp/superrw[/ICODE], [ICODE]/sdcard/superrw[/ICODE], or MicroSD), choose [B]Build Only (Safe)[/B] or [B]Direct Flash[/B], and set your extra RW headroom with the slider.
@@ -76,7 +76,7 @@ This repository commits [B]zero ~6 MB ANI binaries, fonts, or themes[/B] into Gi
 
 [SIZE=4][B][COLOR=#0099CC]Links & Credits[/COLOR][/B][/SIZE]
 [LIST]
-[*][B]Source, Releases & Changelog (GitHub):[/B] [URL=https://github.com/Miustone/dfe_ro2rw]https://github.com/Miustone/dfe_ro2rw[/URL]
+[*][B]Source, Releases & Changelog (GitHub):[/B] [URL=https://github.com/Miustone/ANI-DFE-RO2RW]https://github.com/Miustone/ANI-DFE-RO2RW[/URL]
 [*][B]Original DFE + RO2RW Engine & Binaries:[/B] [URL=https://github.com/1ndevelopment/dfe_ro2rw]1ndevelopment (Jacy Kincade — MIT License)[/URL] — referencing DFE-NEO v2, SystemRW ([ICODE]lebigmac1[/ICODE]), RO2RW & SuperRW
 [*][B]Powered by AROMA-Next-Installer (ANI) & aroma-next-action:[/B] [URL=https://github.com/Miustone/AROMA-Next-Installer]ANI GitHub[/URL] • [URL=https://xdaforums.com/t/aroma-next-installer.4809387/]ANI XDA Thread[/URL] • [URL=https://github.com/Miustone/aroma-next-action]aroma-next-action[/URL]
 [*][B]Support:[/B] [URL=https://xdaforums.com/m/miustone.4756773/][COLOR=#00AA55]Miustone[/COLOR][/URL] (XDA & [URL=https://github.com/Miustone]GitHub[/URL])

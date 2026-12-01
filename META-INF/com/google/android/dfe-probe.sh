@@ -1,5 +1,5 @@
 #!/sbin/sh
-# DFE + RO2RW ANI — Live Hardware, Super Partition, Slot & Free Space Pre-Flight Probe
+# ANI-DFE-RO2RW — Live Hardware, Super Partition, Slot & Free Space Pre-Flight Probe
 # Supports DFE_ROOT_PREFIX for offline automated testing.
 
 AROMA_TMP="${AROMA_TMP:-/tmp/aroma}"
