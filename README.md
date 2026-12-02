@@ -17,6 +17,12 @@
 
 ---
 
+> [!IMPORTANT]
+> **🚀 FULL TOUCH GUI EVERYWHERE — Bye-bye Volume-Key menus! (`ANI V26.12-RC4`)**
+> Flash **ANY** ANI ZIP (Modules, AnyKernel3 Kernels, Demo, ANF Filemanager, **`ANI-DFE-RO2RW.zip`**) directly inside **Magisk, KernelSU & APatch Manager** or **Custom Recovery** — opens the **exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio**, with **1-Tap Recovery Handover** (`openrecoveryscript` + preset replay) for live partition writes! *(Automatic Volume-Key fallback on Android <10 / headless)*
+> - **Build Only (Safe):** Runs directly in Android!
+> - **Direct Flash / DFE / Restore Backup:** Configure every option & slider in Android → 1 tap on **Reboot & Flash** automatically reboots into TWRP / OrangeFox / AERA and flashes everything unattended!
+
 > [!CAUTION]
 > **Use at your own risk!** Modifying the `super` partition or disabling encryption can cause bootloops, data loss, or require reflashing stock `super`/`vbmeta`. Make sure you have **10–15 GB free storage**, a full backup of important data, and Fastboot / Custom Recovery access. If your ROM enforces **AVB / dm-verity**, disable verification on `vbmeta`:
 > ```bash

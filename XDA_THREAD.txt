@@ -4,6 +4,11 @@
 
 [CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
 
+[CENTER][SIZE=4][B][COLOR=#E67E22]🚀 FULL TOUCH GUI EVERYWHERE — Bye-bye Volume-Key menus! (ANI V26.12-RC4)[/COLOR][/B][/SIZE][/CENTER]
+Flash [B]ANY[/B] ANI ZIP (Modules, AnyKernel3 Kernels, Demo, ANF Filemanager, [ICODE]ANI-DFE-RO2RW.zip[/ICODE]) directly inside [B]Magisk, KernelSU & APatch Manager[/B] or [B]Custom Recovery[/B] — opens the [B]exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio[/B], with [B]1-Tap Recovery Handover[/B] ([ICODE]openrecoveryscript[/ICODE] + preset replay) for live partition writes! [I](Automatic Volume-Key fallback on Android <10 / headless.)[/I]
+
+[CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
+
 [SIZE=5][B][COLOR=#DC2626]⚠️ Disclaimer & Prerequisites[/COLOR][/B][/SIZE]
 [B]Use at your own risk![/B] Modifying the dynamic [ICODE]super[/ICODE] partition or disabling forced encryption can cause bootloops, data loss, or require reflashing stock [ICODE]super[/ICODE]/[ICODE]vbmeta[/ICODE].
 [LIST]
@@ -39,7 +44,7 @@ Combining [URL=https://github.com/1ndevelopment/dfe_ro2rw][B]1ndevelopment's Uni
   [*]Automatically unmounts Recovery-mounted logical partitions ([ICODE]/system_root[/ICODE], [ICODE]/vendor[/ICODE], [ICODE]/product[/ICODE], ...) before writing to [ICODE]super[/ICODE].
   [*]Includes 1-tap [B]Restore Original super Backup[/B] AND integrated [B]AROMA-Next-Filemanager (ANF)[/B] right inside the wizard!
   [/LIST]
-[*][B][COLOR=#9B59B6]Recovery & CLI/Linux Dual Support:[/COLOR][/B] Full 60–120Hz [B]AMOLED Modern Material 3 Touch GUI[/B] in TWRP / OrangeFox / AERA / PitchBlack (with automatic native C Volume Key fallback on locked displays), while keeping 100% of upstream [ICODE]dfe_ro2rw.sh[/ICODE] terminal, Termux & Linux image-file support intact!
+[*][B][COLOR=#9B59B6]Recovery, Root Manager & CLI/Linux Support:[/COLOR][/B] Full 60–120Hz [B]AMOLED Modern Material 3 Touch GUI + Stereo Speaker Audio[/B] in [B]both[/B] Custom Recovery (TWRP / OrangeFox / AERA / PitchBlack) [B]AND Magisk / KernelSU / APatch Manager[/B] (Build Only + 1-Tap Recovery Handover via [ICODE]openrecoveryscript[/ICODE], with automatic native C Volume Key fallback on Android <10 / locked displays), while keeping 100% of upstream [ICODE]dfe_ro2rw.sh[/ICODE] terminal, Termux & Linux image-file support intact!
 [/LIST]
 
 [CENTER][COLOR=#555555]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[/COLOR][/CENTER]
