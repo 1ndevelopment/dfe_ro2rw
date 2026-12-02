@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-End-to-end verification suite for DFE + RO2RW (AROMA-Next Edition).
+End-to-end verification suite for ANI-DFE-RO2RW.
 Tests:
   1. ZIP packaging (required entries, Unix 0755/0644 perms, LF line endings, ANI assets, x86_64 excluded)
   2. Strict Edify syntax & C buffer-size checks on aroma-config
@@ -218,7 +218,7 @@ def test_mock_probe_and_summary() -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-build", action="store_true")
-    ap.add_argument("--zip", type=Path, default=ROOT / "dist" / "DFE-RO2RW-ANI.zip")
+    ap.add_argument("--zip", type=Path, default=ROOT / "dist" / "ANI-DFE-RO2RW.zip")
     args = ap.parse_args()
     test_zip(args.zip, args.skip_build)
     test_sh_syntax(args.zip)

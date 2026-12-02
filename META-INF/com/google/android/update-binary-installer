@@ -1,5 +1,5 @@
 #!/sbin/sh
-# DFE + RO2RW ANI — Recovery Backend Installer (update-binary-installer)
+# ANI-DFE-RO2RW — Recovery Backend Installer (update-binary-installer)
 # Invoked by AROMA-Next-Installer's install(...) screen.
 # Unpacks dfe_ro2rw.sh + matching arm64/arm32 binary archive and streams live logs
 # & progress updates back into ANI's Material 3 progress screen.
@@ -24,7 +24,7 @@ set_progress() {
 }
 
 ui_print "********************************************"
-ui_print "     DFE + RO2RW — AROMA-Next Edition       "
+ui_print "     ANI-DFE-RO2RW       "
 ui_print "********************************************"
 set_progress 0.05
 

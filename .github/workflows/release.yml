@@ -1,4 +1,4 @@
-name: Build, Test & Release DFE + RO2RW (ANI)
+name: Build, Test & Release ANI-DFE-RO2RW
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
           template: installer
           aroma_version: latest
           architectures: arm64,arm32
-          output_zip: dist/DFE-RO2RW-ANI.zip
+          output_zip: dist/ANI-DFE-RO2RW.zip
           github_token: ${{ secrets.GITHUB_TOKEN }}
           exclude: |
             .aroma-cache
@@ -53,27 +53,34 @@ jobs:
       - name: Run full verification suite & SHA-256 checksums
         run: |
           echo "Packaged with ANI release: ${{ steps.ani.outputs.aroma_release }} (${{ steps.ani.outputs.zip_size }} bytes)"
-          python3 tests/test_dfe_ro2rw.py --skip-build --zip dist/DFE-RO2RW-ANI.zip
-          (cd dist && sha256sum DFE-RO2RW-ANI.zip > SHA256SUMS.txt)
+          python3 tests/test_dfe_ro2rw.py --skip-build --zip dist/ANI-DFE-RO2RW.zip
+          (cd dist && sha256sum ANI-DFE-RO2RW.zip > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dfe-ro2rw-ani-zip
+          name: ani-dfe-ro2rw-zip
           path: |
-            dist/DFE-RO2RW-ANI.zip
+            dist/ANI-DFE-RO2RW.zip
             dist/SHA256SUMS.txt
+
+      - name: Refresh rolling latest release cleanly
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --repo "${{ github.repository }}" --cleanup-tag --yes 2>/dev/null || true
 
       - name: Publish GitHub Release (Tag or Rolling Latest)
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('DFE + RO2RW ANI {0}', github.ref_name) || 'DFE + RO2RW — AROMA-Next Edition (Latest)' }}
-          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') || contains(github.ref_name, '-PRE') || contains(github.ref_name, '-TEST') }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ANI-DFE-RO2RW {0}', github.ref_name) || format('ANI-DFE-RO2RW (Latest • ANI {0})', steps.ani.outputs.aroma_release) }}
+          prerelease: ${{ contains(github.ref_name, '-PRE') || contains(github.ref_name, '-TEST') }}
           generate_release_notes: true
-          make_latest: ${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-PRE') && !contains(github.ref_name, '-TEST') && 'true' || 'false' }}
+          make_latest: ${{ (contains(github.ref_name, '-PRE') || contains(github.ref_name, '-TEST')) && 'false' || 'true' }}
           files: |
-            dist/DFE-RO2RW-ANI.zip
+            dist/ANI-DFE-RO2RW.zip
             dist/SHA256SUMS.txt

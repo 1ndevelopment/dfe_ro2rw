@@ -1,10 +1,10 @@
 ###
-# DFE + RO2RW Universal — AROMA-Next-Installer (ANI) Configuration
+# ANI-DFE-RO2RW — AROMA-Next-Installer (ANI) Configuration
 # Full 60-120Hz AMOLED Modern Material 3 Touch GUI in Custom Recovery
 # (+ automatic native C Volume Key Selector fallback on locked displays)
 ###
 
-ini_set("rom_name",    "DFE + RO2RW Universal");
+ini_set("rom_name",    "ANI-DFE-RO2RW");
 ini_set("rom_version", "v1.0-ANI");
 ini_set("rom_author",  "1ndevelopment (ANI UI: Miustone)");
 ini_set("rom_device",  "Android 10+ Dynamic Super (arm64/arm32)");
@@ -50,7 +50,7 @@ endif;
 # SCREEN 1: Welcome & Live Super Partition Dashboard
 # ==============================================================================
 viewbox(
-  "DFE + RO2RW Universal",
+  "ANI-DFE-RO2RW",
   "<b>Convert Dynamic super.img to Read-Write (EXT4) &amp; Disable Force Encryption</b>\n\n" +
   "<b>Device:</b> " + prop("probe.prop", "device_info") + "\n" +
   "<b>Active Slot:</b> <#selectbg_g>" + prop("probe.prop", "slot") + "</#>\n" +
@@ -151,16 +151,28 @@ textbox(
 );
 
 if prop("summary.prop", "is_danger") == "1" then
-  if confirm(
-    "Confirm Partition Write",
-    "<b>WARNING:</b> This operation writes directly to device partitions (<b>" + prop("summary.prop", "action_name") + "</b>).\n\n" +
-    "Make sure your battery is charged, AVB/vbmeta is handled if required, and you have a stock backup.\n\n" +
-    "Proceed now?",
-    "@alert",
-    "Yes, Proceed",
-    "Go Back"
-  ) == "no" then
-    back("2");
+  if ini_get("bootmode") == "1" then
+    if handover_to_recovery(
+      "Reboot to Recovery to Flash",
+      "<b>" + prop("summary.prop", "action_name") + "</b> writes directly to live partitions (<b>super / boot</b>), which requires Custom Recovery.",
+      "1"
+    ) == "1" then
+      exit("");
+    else
+      back("2");
+    endif;
+  else
+    if confirm(
+      "Confirm Partition Write",
+      "<b>WARNING:</b> This operation writes directly to device partitions (<b>" + prop("summary.prop", "action_name") + "</b>).\n\n" +
+      "Make sure your battery is charged, AVB/vbmeta is handled if required, and you have a stock backup.\n\n" +
+      "Proceed now?",
+      "@alert",
+      "Yes, Proceed",
+      "Go Back"
+    ) == "no" then
+      back("2");
+    endif;
   endif;
 endif;
 
