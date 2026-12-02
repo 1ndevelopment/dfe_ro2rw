@@ -151,16 +151,28 @@ textbox(
 );
 
 if prop("summary.prop", "is_danger") == "1" then
-  if confirm(
-    "Confirm Partition Write",
-    "<b>WARNING:</b> This operation writes directly to device partitions (<b>" + prop("summary.prop", "action_name") + "</b>).\n\n" +
-    "Make sure your battery is charged, AVB/vbmeta is handled if required, and you have a stock backup.\n\n" +
-    "Proceed now?",
-    "@alert",
-    "Yes, Proceed",
-    "Go Back"
-  ) == "no" then
-    back("2");
+  if ini_get("bootmode") == "1" then
+    if handover_to_recovery(
+      "Reboot to Recovery to Flash",
+      "<b>" + prop("summary.prop", "action_name") + "</b> writes directly to live partitions (<b>super / boot</b>), which requires Custom Recovery.",
+      "1"
+    ) == "1" then
+      exit("");
+    else
+      back("2");
+    endif;
+  else
+    if confirm(
+      "Confirm Partition Write",
+      "<b>WARNING:</b> This operation writes directly to device partitions (<b>" + prop("summary.prop", "action_name") + "</b>).\n\n" +
+      "Make sure your battery is charged, AVB/vbmeta is handled if required, and you have a stock backup.\n\n" +
+      "Proceed now?",
+      "@alert",
+      "Yes, Proceed",
+      "Go Back"
+    ) == "no" then
+      back("2");
+    endif;
   endif;
 endif;
 

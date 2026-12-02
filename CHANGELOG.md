@@ -1,5 +1,14 @@
 # Changelog — ANI-DFE-RO2RW (Universal DFE + RO2RW)
 
+## v1.2 — 2026-12-02
+- **Universal Root-App Launch & 1-Tap Recovery Handover (`ANI V26.12-RC4` + `aroma-next-action` Universal Root-App Bridge):**
+  - `ANI-DFE-RO2RW.zip` can now be opened and configured **directly inside Magisk, KernelSU, and APatch Manager** with the full 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio!
+  - Wired native **`handover_to_recovery(...)`** into `aroma-config`: *Build Only* runs directly, while live partition writes (*Build & Direct Flash*, *DFE*, *Flash Existing RW*, *Restore Backup*) automatically save your choices to `.handover.anipreset`, queue `/cache/recovery/openrecoveryscript`, and reboot into Custom Recovery for unattended flashing.
+
+## v1.1 — 2026-12-02
+- **Upgraded to AROMA-Next-Installer (`ANI`) `V26.12-RC3`:**
+  - Full-Screen Landscape Rotation (`0°/90°/180°/270°` keeping the Appearance menu open), **5 Live UI Sound Packs** (`.ogg`/`.wav` + USB-C Audio Hotplug + Android `AudioTrack` stereo speakers), refined Pixel & Qualcomm haptics, DRM/KMS first-commit Watchdog (`EXIT 77`), and native Android `BOOTMODE=1` Touch GUI support (`SurfaceControl`).
+
 ## v1.0-ANI — 2026-11-29
 - **AROMA-Next-Installer (`ANI`) Touch GUI & `ANF` Recovery Integration:**
   - Added full 60–120Hz **AMOLED Modern Material 3** wizard (`META-INF/com/google/android/aroma-config`) for Custom Recoveries (**TWRP**, **OrangeFox**, **AERA Recovery**, **PitchBlack**) with automatic native C Volume Key fallback (`EXIT 77`).

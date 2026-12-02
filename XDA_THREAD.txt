@@ -25,7 +25,7 @@
 [SIZE=5][B][COLOR=#0099CC]What is ANI-DFE-RO2RW?[/COLOR][/B][/SIZE]
 Modern Android 10–17+ devices lock [ICODE]/system[/ICODE], [ICODE]/vendor[/ICODE], [ICODE]/product[/ICODE], and [ICODE]/system_ext[/ICODE] behind read-only [B]EROFS[/B], [B]F2FS[/B], or deduplicated [B]RO-EXT4[/B] inside the dynamic [ICODE]super[/ICODE] partition.
 
-Combining **[URL=https://github.com/1ndevelopment/dfe_ro2rw]1ndevelopment's Universal DFE + RO2RW engine[/URL]** with **[URL=https://xdaforums.com/t/aroma-next-installer.4809387/]AROMA-Next-Installer (ANI) V26.11-RC5[/URL]** brings back true old-school, user-oriented Android modding directly inside Custom Recovery — [B]no PC, no ADB push, and no terminal menus required![/B]
+Combining [URL=https://github.com/1ndevelopment/dfe_ro2rw][B]1ndevelopment's Universal DFE + RO2RW engine[/B][/URL] with [URL=https://xdaforums.com/t/aroma-next-installer.4809387/][B]AROMA-Next-Installer (ANI) V26.12-RC4[/B][/URL] lets you flash directly in Custom Recovery [B]OR launch straight inside Magisk / KernelSU / APatch Manager[/B] with a full 120Hz Touch GUI + automatic [B]1-Tap Recovery Handover[/B] (`openrecoveryscript` + saved preset replay) whenever live `super`/`boot` writes require Recovery!
 
 [SIZE=4][B][COLOR=#0099CC]Highlights[/COLOR][/B][/SIZE]
 [LIST]

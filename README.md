@@ -6,7 +6,7 @@
 
 [![Build & Release](https://github.com/Miustone/ANI-DFE-RO2RW/actions/workflows/release.yml/badge.svg)](https://github.com/Miustone/ANI-DFE-RO2RW/actions/workflows/release.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/Miustone/ANI-DFE-RO2RW?include_prereleases&label=Release&color=0099CC)](https://github.com/Miustone/ANI-DFE-RO2RW/releases)
-[![UI Engine](https://img.shields.io/badge/UI-ANI%20V26.11--RC5%20%2B%20ANF-0099CC)](https://github.com/Miustone/AROMA-Next-Installer)
+[![UI Engine](https://img.shields.io/badge/UI-ANI%20V26.12--RC4%20%2B%20ANF-0099CC)](https://github.com/Miustone/AROMA-Next-Installer)
 [![CI Action](https://img.shields.io/badge/CI-aroma--next--action%40v1-6f42c1)](https://github.com/Miustone/aroma-next-action)
 [![Upstream](https://img.shields.io/badge/Upstream-1ndevelopment%2Fdfe__ro2rw-222222)](https://github.com/1ndevelopment/dfe_ro2rw)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
@@ -30,7 +30,7 @@
 No PC, no `adb push`, no typing terminal menus:
 
 1. Download **`ANI-DFE-RO2RW.zip`** from **[GitHub Releases](https://github.com/Miustone/ANI-DFE-RO2RW/releases)** and copy it to your phone.
-2. Flash it in **Custom Recovery** (**TWRP**, **OrangeFox**, **AERA Recovery**, **PitchBlack**) — launches the full **60–120Hz AMOLED Modern Material 3 Touch GUI** (`ANI`, with automatic Volume Key fallback if a recovery locks DRM).
+2. Flash it in **Custom Recovery** (**TWRP**, **OrangeFox**, **AERA Recovery**, **PitchBlack**) **OR directly inside Magisk / KernelSU / APatch Manager (`BOOTMODE=1` — Universal Root-App Bridge!)** — launches the full **60–120Hz AMOLED Modern Material 3 Touch GUI + Stereo Audio** (`ANI`). When you select a live partition write (*Direct Flash*, *DFE*, or *Restore*) from Android, ANI's **1-Tap Recovery Handover** saves your choices, writes `openrecoveryscript`, reboots into Custom Recovery, and flashes automatically!
 3. **Screen 1 (Live Pre-Flight Dashboard):** Automatically detects your device, active A/B slot, `super` block device & exact size in GB, live free space on `/data`, `/sdcard`, and external MicroSD, plus any existing `super_backup.img`.
 4. **Screen 2 (Operation Hub):** Pick **RO2RW Only**, **DFE + RO2RW**, **DFE Only**, **Flash Existing RW `super`**, **Restore Original `super` Backup**, or launch **AROMA-Next-Filemanager (`ANF`)**.
 5. **Screen 3–5 (Workspace, Safe Mode & Extra RW Slider):** Pick your fastest/largest workspace, choose **Build Only (Safe)** vs. **Build & Direct Flash**, toggle backup, and set extra free RW EXT4 space per partition (`0–512 MB` via interactive `slider(...)`).
