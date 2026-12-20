@@ -164,3 +164,9 @@ This script builds on concepts and tools from community projects:
 - **SystemRW / RO2RW** by lebigmac1
 - **SuperRW** by munjeni
 - Utilities such as `magiskboot` (topjohnwu), `lpmake`/`lpunpack` (AOSP/LonelyHacking), and standard Android build tools.
+
+---
+
+## License
+
+This repository itself is licensed under [`MITNC-1.0`](LICENSE).
